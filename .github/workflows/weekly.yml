@@ -1,0 +1,33 @@
+name: weekly content
+on:
+  schedule:
+    - cron: '20 5 * * 4'
+  workflow_dispatch:
+    inputs:
+      days: {description: 'days', default: '7'}
+permissions: {contents: write}
+concurrency: {group: weekly}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg python3-numpy && npm i --no-save playwright @fontsource/ibm-plex-sans-arabic@6 && mkdir -p out assets && cp node_modules/@fontsource/ibm-plex-sans-arabic/files/*.woff2 assets/
+      - run: node generate.mjs week.json history.json
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          DAYS: ${{ inputs.days || '7' }}
+      - run: node render.mjs week.json out
+      - name: publish
+        run: |
+          git config user.name swl-factory && git config user.email actions@users.noreply.github.com
+          git add history.json && git commit -qm "history" && git push -q || true
+          URL="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
+          git clone -q --depth 1 -b gh-pages "$URL" site || mkdir site
+          rm -rf site/.git
+          node publish.mjs week.json out site "https://${{ github.repository_owner }}.github.io/${GITHUB_REPOSITORY#*/}"
+          cd site && git init -q -b gh-pages && git config user.name swl-factory && git config user.email actions@users.noreply.github.com
+          git add -A && git commit -qm "week" && git push -qf "$URL" gh-pages
