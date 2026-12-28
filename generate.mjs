@@ -9,7 +9,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const strip=s=>s.replace(/<!\[CDATA\[|\]\]>/g,'').replace(/<[^>]+>/g,' ').replace(/&amp;/g,'&').replace(/&#8217;|&#039;|&apos;/g,"'").replace(/&[^;\s]+;/g,' ').replace(/\s+/g,' ').trim();
 async function news(){const all=[];for(const u of cfg.feeds){try{const x=await (await fetch(u,{headers:{'User-Agent':'Mozilla/5.0 SWL-content'},signal:AbortSignal.timeout(20000)})).text();
   for(const it of x.split(/<item[\s>]/).slice(1,9)){const g=t=>strip((it.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)</${t}>`))||[])[1]||'');const d=new Date(g('pubDate'));if(!(Date.now()-d<14*864e5))continue;all.push({title:g('title'),link:g('link'),date:d.toISOString().slice(0,10),text:g('description').slice(0,500)})}}catch(e){console.error('feed',u,e.message)}}return all}
-const str={type:'STRING'},schema={type:'ARRAY',items:{type:'OBJECT',required:['hook','points','caption','hashtags','yt_title','topic'],properties:{topic:str,hook:str,points:{type:'ARRAY',items:{type:'OBJECT',required:['t'],properties:{t:str,d:str,art:{type:'STRING',enum:['search','chart','phone','chat','target','calendar']},demo:str,demo2:str}}},caption:str,hashtags:{type:'ARRAY',items:str},yt_title:str,source:str}}};
+const str={type:'STRING'},schema={type:'ARRAY',items:{type:'OBJECT',required:['hook','points','caption','hashtags','yt_title','topic'],properties:{topic:str,hook:str,points:{type:'ARRAY',items:{type:'OBJECT',required:['t','d','art'],properties:{t:str,d:str,art:{type:'STRING',enum:['search','chart','phone','chat','target','calendar']},demo:str,demo2:str}}},caption:str,hashtags:{type:'ARRAY',items:str},yt_title:str,source:str}}};
 const RULES=`إنت كاتب محتوى في ${cfg.brand}. بتكتب لأصحاب المشاريع بالعامية المصرية البسيطة والمهنية.
 قواعد لازم تتنفذ:
 - كل معلومة صحيحة ومعروفة. ممنوع أي إحصائية أو نسبة أو رقم أو دراسة، إلا لو مكتوبة حرفيا في الأخبار المرفقة.
@@ -25,14 +25,14 @@ const RULES=`إنت كاتب محتوى في ${cfg.brand}. بتكتب لأصحا
 - caption من 250 لـ 600 حرف، يضيف معلومة مش في التصميم، وينتهي بسؤال أو خطوة واحدة. من غير هاشتاجات ومن غير أرقام تليفون.
 - hashtags من 4 لـ 5 من غير #، والمسافة تتكتب _. yt_title لحد 80.`;
 async function ask(prompt){let err;for(let a=0;a<10;a++){const model=cfg.models[a%cfg.models.length];try{
-  const r=await fetch(`${API}${model}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':KEY},signal:AbortSignal.timeout(150000),body:JSON.stringify({systemInstruction:{parts:[{text:RULES}]},contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',responseSchema:schema,temperature:1,thinkingConfig:{thinkingLevel:'low'}}})});
+  const r=await fetch(`${API}${model}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':KEY},signal:AbortSignal.timeout(100000),body:JSON.stringify({systemInstruction:{parts:[{text:RULES}]},contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',responseSchema:schema,temperature:1,thinkingConfig:{thinkingLevel:'low'}}})});
   if(!r.ok)throw new Error(model+' '+r.status+' '+(await r.text()).slice(0,200));const j=await r.json();return JSON.parse(j.candidates[0].content.parts.filter(p=>!p.thought).map(p=>p.text||'').join(''))}catch(e){err=e;console.error('retry',e.message);if(/ 40[013] /.test(e.message)&&/API.?key/i.test(e.message))break;await sleep(process.env.GEMINI_URL?10:Math.min(15000*(a+1),60000))}}throw err}
 const L=(s,n)=>typeof s==='string'&&s.trim().length>0&&s.length<=n;
-function bad(p,sl,links){const e=[],P=p.points||[];if(!L(p.hook,66))e.push('hook');
- if(sl.type==='video'){if(P.length!==3)e.push('points=3');P.forEach(x=>{if(!L(x.t,44)||!L(x.d,95)||!x.art)e.push('point')})}
- else if(sl.layout==='mistake'){if(!P[0]||!L(P[0].t,54)||!L(P[0].d,140))e.push('point')}
+function bad(p,sl,links){const e=[],P=p.points||[],chk=(x,a,b)=>{if(!L(x.t,a)||!L(x.d,b))e.push(`نقطة طولها t=${(x.t||'').length} من ${a} وd=${(x.d||'').length} من ${b} حرف`)};if(!L(p.hook,66))e.push('hook');
+ if(sl.type==='video'){if(P.length!==3)e.push('points=3');P.forEach(x=>chk(x,44,95))}
+ else if(sl.layout==='mistake'){chk(P[0]||{},54,140)}
  else if(sl.layout==='question'){if(P.length<3||P.length>4||P.some(x=>!L(x.t,34)))e.push('options')}
- else if(P.length!==3||P.some(x=>!L(x.t,44)||!L(x.d,95)))e.push('points');
+ else{if(P.length!==3)e.push('points=3');P.forEach(x=>chk(x,44,95))}
  if(!L(p.caption,1100))e.push('caption');if(!Array.isArray(p.hashtags)||!p.hashtags.length)e.push('hashtags');
  const body=[p.hook,p.caption,...P.flatMap(x=>[x.t,x.d])].join(' ');if(!p.source&&/[%٪]|في المية|في المائة|دراس[ةا]|إحصائي/.test(body))e.push('إحصائية من غير مصدر');
  if(/ضمان|نضمن|مضمون|خصم/.test(body))e.push('وعد أو خصم');if(p.source&&!links.includes(p.source))e.push('source مش من الأخبار');return e}
