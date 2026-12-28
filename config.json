@@ -11,5 +11,5 @@
  ],
  "rotate":["تحديث جديد من الأخبار المرفقة","شرح مفهوم في السيو","خدمة من خدمات SWL ومين محتاجها","شرح مفهوم من علم التسويق وسلوك العميل","تحديث جديد من الأخبار المرفقة","غلطة في الإعلانات الممولة وحلها","نصيحة سوشيال ميديا"],
  "feeds":["https://searchengineland.com/feed","https://www.searchenginejournal.com/feed/","https://developers.google.com/search/blog/feed.xml","https://www.socialmediatoday.com/feeds/news/"],
- "models":["gemini-3.8-flash","gemini-flash-latest","gemini-3.6-flash"]
+ "models":["gemini-3.8-flash","gemini-3.6-flash","gemini-flash-lite-latest"]
 }
