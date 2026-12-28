@@ -2,14 +2,9 @@
  "brand":"SWL، وكالة تسويق رقمي متكاملة في مصر",
  "services":["إعلانات ممولة","إدارة سوشيال ميديا","تحسين محركات البحث (سيو)","هوية بصرية","مواقع ومتاجر","فيديو وموشن","خدمة عملاء بالذكاء الاصطناعي"],
  "contact":"واتساب: \u200e+20 106 487 4464\nاتصال: \u200e+20 155 107 8285",
- "day":[
-  {"type":"video","pillar":"نصيحة تسويقية عملية"},
-  {"type":"image","layout":"mistake","pillar":"غلطة شائعة وحلها"},
-  {"type":"image","layout":"question","pillar":"سؤال يفتح نقاش مع أصحاب المشاريع"},
-  {"type":"video","pillar":"ROTATE"},
-  {"type":"image","layout":"tips","pillar":"معلومة أو نصايح في علم التسويق أو السيو أو السوشيال ميديا"}
- ],
- "rotate":["تحديث جديد من الأخبار المرفقة","شرح مفهوم في السيو","خدمة من خدمات SWL ومين محتاجها","شرح مفهوم من علم التسويق وسلوك العميل","تحديث جديد من الأخبار المرفقة","غلطة في الإعلانات الممولة وحلها","نصيحة سوشيال ميديا"],
+ "day":[{"type":"video","pillar":"نصيحة تسويقية عملية","key":"tip"},{"type":"image","layout":"mistake","pillar":"غلطة شائعة وحلها","key":"mistake"},{"type":"image","layout":"question","pillar":"سؤال للمتابعين","key":"question"},{"type":"video","pillar":"متنوع","key":"ROTATE"},{"type":"image","layout":"tips","pillar":"معلومة تسويقية","key":"learn"}],
+ "rotate":["news","seo","service","mind","news","ads","social"],
  "feeds":["https://searchengineland.com/feed","https://www.searchenginejournal.com/feed/","https://developers.google.com/search/blog/feed.xml","https://www.socialmediatoday.com/feeds/news/"],
- "models":["gemini-3.8-flash","gemini-3.6-flash","gemini-flash-lite-latest"]
+ "models":["gemini-3.8-flash","gemini-3.6-flash","gemini-flash-lite-latest"],
+ "names":{"news":"تحديث جديد من الأخبار","seo":"شرح مفهوم في السيو","service":"خدمة من SWL","mind":"سلوك العميل","ads":"غلطة في الإعلانات وحلها","social":"نصيحة سوشيال ميديا"}
 }
