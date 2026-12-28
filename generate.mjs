@@ -6,7 +6,7 @@ if(!KEY)throw new Error('GEMINI_API_KEY ناقص');
 const DAYS=+(process.env.DAYS||7),hist=fs.existsSync(histFile)?JSON.parse(fs.readFileSync(histFile)):[];
 const week=process.env.WEEK||new Date().toISOString().slice(0,10).replace(/-/g,'');
 const bank={};{let k;for(const l of fs.readFileSync('topics.txt','utf8').split('\n')){const m=l.match(/^\[(\w+)\]/);if(m)bank[k=m[1]]=[];else if(l.trim())bank[k].push(l.trim())}}
-const day0=Math.floor(Date.now()/864e5);
+const day0=Math.floor(Date.now()/864e5)+4;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const strip=s=>s.replace(/<!\[CDATA\[|\]\]>/g,'').replace(/<[^>]+>/g,' ').replace(/&amp;/g,'&').replace(/&#8217;|&#039;|&apos;/g,"'").replace(/&[^;\s]+;/g,' ').replace(/\s+/g,' ').trim();
 async function news(){const all=[];for(const u of cfg.feeds){try{const x=await (await fetch(u,{headers:{'User-Agent':'Mozilla/5.0 SWL-content'},signal:AbortSignal.timeout(20000)})).text();
@@ -39,7 +39,7 @@ function bad(p,sl,links){if(sl.key!=='news')p.source='';const e=[],P=p.points||[
  else{if(P.length!==3)e.push('points=3');P.forEach(x=>chk(x,44,95))}
  if(!L(p.caption,1100)||p.caption.length<180)e.push(`caption طوله ${(p.caption||'').length} والمطلوب من 250 لـ 600 حرف`);if(!Array.isArray(p.hashtags)||!p.hashtags.length)e.push('hashtags');
  const body=[p.hook,p.caption,...P.flatMap(x=>[x.t,x.d])].join(' ');if(!p.source&&/[%٪]|في المية|في المائة|دراس[ةا]|إحصائي/.test(body))e.push('إحصائية من غير مصدر');
- if(/ضمان|[نيتأ]ضمن|مضمون|خصم|النتا[ئي]ج الأولى|أول نتيجة/.test(body))e.push('فيه وعد أو ضمان أو خصم');const fus=(' '+body.replace(/[،.؟!:\n]/g,' ')+' ').match(/ (هل|يمكنك|التي|الذي|هذا|هذه|الآن|لديك|سوف|قم|كيف) /);if(fus)e.push('كلمة فصحى: '+fus[1]);
+ if(/ضمان|[نيتأ]ضمن|مضمون|خصم|النتا[ئي]ج الأولى|أول نتيجة/.test(body))e.push('فيه وعد أو ضمان أو خصم');const fus=(' '+body.replace(/[،.؟!:\n]/g,' ')+' ').match(/ (هل|يمكنك|التي|الذي|هذا|هذه|الآن|لديك|سوف|قم|كيف) /);if(fus)e.push('كلمة فصحى: '+fus[1]);const odd=body.match(/[\u0590-\u05FF]|[\u0621-\u064A][A-Za-z]|[\u064B-\u0652]{2}/);if(odd)e.push('حروف غريبة جوه الكلام: '+odd[0]);
  if(sl.key==='news'?!links.includes(p.source):0)e.push('source لازم يبقى رابط خبر من القائمة');return e}
 const feed=await news(),links=feed.map(n=>n.link),used=hist.slice(-150),posts=[];console.log('news',feed.length);
 for(let d=0;d<DAYS;d++){const slots=cfg.day.map(s=>{const rot=s.key==='ROTATE',n=day0+d,key=rot?cfg.rotate[d%cfg.rotate.length]:s.key,b=bank[key];return{...s,key,pillar:rot?cfg.names[key]:s.pillar,about:b?b[(rot?Math.floor(n/7):n)%b.length]:'أهم خبر يفيد صاحب مشروع'}});let todo=slots.map((s,i)=>i),got=[],note='';
