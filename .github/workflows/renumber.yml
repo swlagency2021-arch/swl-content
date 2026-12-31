@@ -15,6 +15,6 @@ jobs:
           URL="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
           git clone -q --depth 1 -b gh-pages "$URL" site
           rm -rf site/.git
-          node renumber.mjs site
+          node fixedge.mjs site
           cd site && git init -q -b gh-pages && git config user.name swl-factory && git config user.email actions@users.noreply.github.com
           git add -A && git commit -qm "renumber" && git push -qf "$URL" gh-pages
