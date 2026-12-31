@@ -1,7 +1,7 @@
 {
  "brand":"SWL، وكالة تسويق رقمي متكاملة في مصر",
  "services":["إعلانات ممولة","إدارة سوشيال ميديا","تحسين محركات البحث (سيو)","هوية بصرية","مواقع ومتاجر","فيديو وموشن","خدمة عملاء بالذكاء الاصطناعي"],
- "contact":"واتساب: \u200e+20 106 487 4464\nاتصال: \u200e+20 155 107 8285",
+ "contact":"واتساب واتصال: \u200e+20 155 107 8285",
  "day":[{"type":"video","pillar":"نصيحة تسويقية عملية","key":"tip"},{"type":"image","layout":"mistake","pillar":"غلطة شائعة وحلها","key":"mistake"},{"type":"image","layout":"question","pillar":"سؤال للمتابعين","key":"question"},{"type":"video","pillar":"متنوع","key":"ROTATE"},{"type":"image","layout":"tips","pillar":"معلومة تسويقية","key":"learn"}],
  "rotate":["news","seo","service","mind","news","ads","social"],
  "feeds":["https://searchengineland.com/feed","https://www.searchenginejournal.com/feed/","https://developers.google.com/search/blog/feed.xml","https://www.socialmediatoday.com/feeds/news/"],
